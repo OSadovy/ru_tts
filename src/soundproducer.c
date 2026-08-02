@@ -271,8 +271,24 @@ void make_sound(soundscript_t *script, sink_t *consumer, int rate_factor, int us
                     {
                       do
                         {
+                          /*
+                           * Crossfade factor from the current pattern (dx == 0)
+                           * to the next one (dx == l). The inner loop emits a
+                           * whole stretch of samples without rechecking l, so
+                           * on the last repetition dx runs past l. At high
+                           * speech rates l is short and the overshoot becomes
+                           * significant. Saturate the factor at l so the blend
+                           * holds at the endpoint instead of extrapolating
+                           * beyond the sample range, which would overshoot
+                           * the int8_t range and wrap around into an audible
+                           * click. The counter dx itself keeps advancing to
+                           * drive the loop timing.
+                           */
+                          int16_t factor = dx++;
+                          if (factor > l)
+                            factor = l;
                           ax -= (int16_t)(script->voice->samples[sidx]);
-                          ax = (int16_t)(((int32_t)ax) * ((int32_t)(dx++)) / ((int32_t)l));
+                          ax = (int16_t)(((int32_t)ax) * ((int32_t)factor) / ((int32_t)l));
                           ax += (int16_t)(script->voice->samples[sidx++]);
                           sink_put(consumer, (int8_t)ax);
                           ax = ((++j) < next_pattern_offset) ? ((int16_t)(script->voice->samples[j])) : 0;
