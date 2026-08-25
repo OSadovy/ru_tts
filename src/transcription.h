@@ -51,7 +51,8 @@ extern const char *punctuations;
 /* Get an item from the list by its number */
 extern const uint8_t *list_item(const uint8_t *lst, uint8_t n);
 
-/* Transcribe specified text clause by clause and pass result to the consumer */
-extern void process_text(const char *text, sink_t *consumer);
+/* Transcribe specified text clause by clause and pass result to the consumer.
+ * The text buffer serves as in-place scratch and is clobbered. */
+extern void process_text(char *text, sink_t *consumer);
 
 #endif

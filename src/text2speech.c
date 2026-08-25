@@ -47,6 +47,8 @@ RUTTS_EXPORT void ru_tts_config_init(ru_tts_conf_t *config)
  * The first argument points to a configuration structure.
  * The second argument points to a zero-terminated string to transfer.
  * This string must contain a Russian text in koi8-r.
+ * The string buffer serves as in-place scratch during transcription
+ * and its contents are clobbered.
  * The next two arguments specify a buffer that will be used
  * by the library for delivering produced wave data
  * chunk by chunk to the consumer specified by the fourth argument.
@@ -55,7 +57,7 @@ RUTTS_EXPORT void ru_tts_config_init(ru_tts_conf_t *config)
  * The last argument points to a structure containing TTS parameters.
  */
 RUTTS_EXPORT void ru_tts_transfer(const ru_tts_conf_t *config,
-                                  const char *text, void *wave_buffer, size_t wave_buffer_size,
+                                  char *text, void *wave_buffer, size_t wave_buffer_size,
                                   ru_tts_callback consumer, void *user_data)
 {
   uint8_t transcription_buffer[TRANSCRIPTION_BUFFER_SIZE];
