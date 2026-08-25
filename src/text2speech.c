@@ -58,33 +58,28 @@ RUTTS_EXPORT void ru_tts_transfer(const ru_tts_conf_t *config,
                                   const char *text, void *wave_buffer, size_t wave_buffer_size,
                                   ru_tts_callback consumer, void *user_data)
 {
-  uint8_t *transcription_buffer = malloc(TRANSCRIPTION_BUFFER_SIZE);
+  uint8_t transcription_buffer[TRANSCRIPTION_BUFFER_SIZE];
+  ttscb_t ttscb = {0};
+  sink_t transcription_consumer;
 
-  if (transcription_buffer)
-    {
-      ttscb_t ttscb = {0};
-      sink_t transcription_consumer;
+  /* Initialize data structures */
+  sink_setup(&(ttscb.wave_consumer), wave_buffer, wave_buffer_size, consumer, user_data);
+  sink_setup(&transcription_consumer, transcription_buffer, TRANSCRIPTION_MAXLEN, synth_function, &ttscb);
+  ttscb.flags = config->flags;
 
-      /* Initialize data structures */
-      sink_setup(&(ttscb.wave_consumer), wave_buffer, wave_buffer_size, consumer, user_data);
-      sink_setup(&transcription_consumer, transcription_buffer, TRANSCRIPTION_MAXLEN, synth_function, &ttscb);
-      ttscb.flags = config->flags;
+  /* Adjust speech rate */
+  timing_setup(&(ttscb.timing), config->speech_rate, config->general_gap_factor);
+  adjust_gaplen(&(ttscb.timing), ',', config->comma_gap_factor);
+  adjust_gaplen(&(ttscb.timing), '.', config->dot_gap_factor);
+  adjust_gaplen(&(ttscb.timing), ';', config->semicolon_gap_factor);
+  adjust_gaplen(&(ttscb.timing), ':', config->colon_gap_factor);
+  adjust_gaplen(&(ttscb.timing), '?', config->question_gap_factor);
+  adjust_gaplen(&(ttscb.timing), '!', config->exclamation_gap_factor);
+  adjust_gaplen(&(ttscb.timing), '-', config->intonational_gap_factor);
 
-      /* Adjust speech rate */
-      timing_setup(&(ttscb.timing), config->speech_rate, config->general_gap_factor);
-      adjust_gaplen(&(ttscb.timing), ',', config->comma_gap_factor);
-      adjust_gaplen(&(ttscb.timing), '.', config->dot_gap_factor);
-      adjust_gaplen(&(ttscb.timing), ';', config->semicolon_gap_factor);
-      adjust_gaplen(&(ttscb.timing), ':', config->colon_gap_factor);
-      adjust_gaplen(&(ttscb.timing), '?', config->question_gap_factor);
-      adjust_gaplen(&(ttscb.timing), '!', config->exclamation_gap_factor);
-      adjust_gaplen(&(ttscb.timing), '-', config->intonational_gap_factor);
+  /* Adjust voice pitch and intonation */
+  modulation_setup(&(ttscb.modulation), config->voice_pitch, config->intonation);
 
-      /* Adjust voice pitch and intonation */
-      modulation_setup(&(ttscb.modulation), config->voice_pitch, config->intonation);
-
-      /* Process text */
-      process_text(text, &transcription_consumer);
-      free(transcription_buffer);
-    }
+  /* Process text */
+  process_text(text, &transcription_consumer);
 }

@@ -86,32 +86,23 @@ static void next_iteration(workspace_t *scratch)
 /* Global entry point */
 
 /*
- * Fill timing draft for specified phonetic transcription.
+ * Fill the caller-provided timing draft for specified phonetic transcription.
  *
  * This draft is used for speechrate applying.
  *
  * Returns non-zero value if the draft is successively filled.
  */
-time_plan_ptr_t plan_time(uint8_t *transcription)
+int plan_time(uint8_t *transcription, time_plan_ptr_t draft)
 {
-  time_plan_ptr_t draft;
-  workspace_t *scratch;
+  workspace_t workspace;
+  workspace_t *scratch = &workspace;
   uint16_t i;
   uint8_t check_prev_trigger = 0;
   uint8_t check_prev = 0;
   uint8_t skip_itercount = 1;
   uint8_t nitems = 0;
 
-  draft = calloc(TIME_PLAN_ROWS, sizeof(*draft));
-  if (!draft)
-    return NULL;
-
-  scratch = malloc(sizeof(workspace_t));
-  if (!scratch)
-    {
-      free(draft);
-      return NULL;
-    }
+  memset(draft, 0, TIME_PLAN_ROWS * sizeof(*draft));
   memset(scratch, 0, sizeof(workspace_t));
 
   for (i = TRANSCRIPTION_START; i < TRANSCRIPTION_BUFFER_SIZE; i++)
@@ -261,8 +252,7 @@ time_plan_ptr_t plan_time(uint8_t *transcription)
                           }
                       }
                   }
-                free(scratch);
-                return draft;
+                return 1;
               }
             else
               {
@@ -331,7 +321,5 @@ time_plan_ptr_t plan_time(uint8_t *transcription)
         check_prev = 0;
       }
 
-  free(scratch);
-  free(draft);
-  return NULL;
+  return 0;
 }
