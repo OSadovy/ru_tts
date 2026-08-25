@@ -25,9 +25,6 @@
 
 /* Local macros */
 #define PAIR(a, b) ((((uint16_t)(a)) << 8) | (((uint16_t)(b)) & 0xFF))
-#ifdef _MSC_VER
-#define strdup(p) _strdup(p)
-#endif
 
 
 /* Main punctuations */
@@ -294,8 +291,13 @@ const uint8_t *list_item(const uint8_t *lst, uint8_t n)
   return item;
 }
 
-/* Transcribe specified text clause by clause and pass result to the consumer */
-void process_text(const char *text, sink_t *consumer)
+/* Transcribe specified text clause by clause and pass result to the consumer.
+ * The text buffer serves as scratch: the character normalization below
+ * filters it in place. Every input byte maps to at most one output byte,
+ * so the write pointer (input.end) never overtakes the read pointer (s),
+ * and the one lookahead (s[1]) reads ahead of the write pointer, where
+ * the original bytes still stand. */
+void process_text(char *text, sink_t *consumer)
 {
   input_t input;
   transcription_state_t *transcription = consumer->user_data;
@@ -303,10 +305,7 @@ void process_text(const char *text, sink_t *consumer)
   int accented = 0;
 
   consumer->custom_reset = transcription_init;
-  input.text = strdup(text);
-  if (!input.text)
-    return;
-
+  input.text = text;
   input.start = input.text;
   input.end = input.text;
   transcription->flags = 0;
@@ -379,10 +378,7 @@ void process_text(const char *text, sink_t *consumer)
 
   for (s = input.start; (s < input.end) && (s[0] < 'A') && !IS_DIGIT(s[0]); s++);
   if (s >= input.end)
-    {
-      free(input.text);
-      return;
-    }
+    return;
 
   while ((input.start < input.end) && !consumer->status)
     {
@@ -597,5 +593,4 @@ void process_text(const char *text, sink_t *consumer)
         }
       sink_flush(consumer);
     }
-  free(input.text);
 }
