@@ -24,15 +24,16 @@
 #define MAX_SOUNDS 1000
 #define NSTAGES 12
 
-/* Number of time plan rows */
+/* Time plan dimensions */
 #define TIME_PLAN_ROWS 9
+#define TIME_PLAN_COLS 100
 
 /* Voice sample length threshold for processing differentiation */
 #define VOICE_THRESHOLD 105
 
 
 /* Time plan pointer definition */
-typedef uint8_t (*time_plan_ptr_t)[100];
+typedef uint8_t (*time_plan_ptr_t)[TIME_PLAN_COLS];
 
 /* Sound unit structure */
 typedef struct
@@ -72,16 +73,15 @@ extern const voice_t female;
 extern void build_utterance(uint8_t *transcription, soundscript_t *script);
 
 /*
- * Build timing draft for specified phonetic transcription.
+ * Fill the caller-provided timing draft for specified phonetic transcription.
+ *
+ * The draft must provide TIME_PLAN_ROWS x TIME_PLAN_COLS bytes of storage.
  *
  * This draft is used for speechrate applying.
  *
- * Returns pointer to the time draft or NULL when failure.
- *
- * This procedure allocates memory, thus, the non-null pointer returned
- * must be finally passed to free().
+ * Returns non-zero value if the draft is successively filled.
  */
-extern time_plan_ptr_t plan_time(uint8_t *transcription);
+extern int plan_time(uint8_t *transcription, time_plan_ptr_t draft);
 
 /*
  * Apply speechrate parameters to the soundscript

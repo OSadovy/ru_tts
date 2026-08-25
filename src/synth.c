@@ -196,23 +196,17 @@ static uint8_t *transcription_advance(uint8_t *transcription, uint8_t *point)
 /* Synthesize speech for specified clause phonetic transcription */
 static void synth_clause(uint8_t *transcription, ttscb_t *ttscb, uint8_t clause_type)
 {
-  soundscript_t *soundscript = malloc(sizeof(soundscript_t));
-  if (soundscript)
-    {
-      time_plan_ptr_t draft;
-      memset(soundscript, 0, sizeof(soundscript_t));
-      soundscript->voice = (ttscb->flags & USE_ALTERNATIVE_VOICE) ? &female : &male;
-      build_utterance(transcription, soundscript);
-      draft = plan_time(transcription);
-      if (draft)
-        {
-          apply_speechrate(soundscript, &(ttscb->timing), draft);
-          free(draft);
-        }
-      apply_intonation(transcription, soundscript, &(ttscb->modulation), clause_type);
-      make_sound(soundscript, &(ttscb->wave_consumer), ttscb->timing.rate_factor, !(ttscb->flags & USE_LEGACY_RATE_ALGO));
-      free(soundscript);
-    }
+  soundscript_t script;
+  soundscript_t *soundscript = &script;
+  uint8_t draft[TIME_PLAN_ROWS][TIME_PLAN_COLS];
+
+  memset(soundscript, 0, sizeof(soundscript_t));
+  soundscript->voice = (ttscb->flags & USE_ALTERNATIVE_VOICE) ? &female : &male;
+  build_utterance(transcription, soundscript);
+  if (plan_time(transcription, draft))
+    apply_speechrate(soundscript, &(ttscb->timing), draft);
+  apply_intonation(transcription, soundscript, &(ttscb->modulation), clause_type);
+  make_sound(soundscript, &(ttscb->wave_consumer), ttscb->timing.rate_factor, !(ttscb->flags & USE_LEGACY_RATE_ALGO));
 }
 
 /* Synthesize speech clause by clause for specified phonetic transcription */
