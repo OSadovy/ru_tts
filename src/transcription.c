@@ -550,7 +550,8 @@ void process_text(const char *text, sink_t *consumer)
               unsigned char nextc = input.start[1];
               if (memchr(vocalics, nextc, 5) || (nextc == 'X'))
                 {
-                  s = strchr(ndts, last_char);
+                  /* strchr finds the terminator when last_char is 0 */
+                  s = last_char ? strchr(ndts, last_char) : NULL;
                   if (s)
                     sink_replace(consumer, ndts_soft_phs[s - ndts]);
                 }

@@ -209,7 +209,7 @@ void process_number(input_t *input, sink_t *consumer)
                           sink_write(consumer, one_int, 6);
                           break;
                         case 0:
-                          if (s[2] == '+')
+                          if (s[1] && (s[2] == '+'))
                             {
                               if (s[1] == 'A')
                                 {
@@ -245,7 +245,7 @@ void process_number(input_t *input, sink_t *consumer)
                       nc = 2;
                       if (c == '2')
                         {
-                          if ((triplets == 0) && (s[2] == '+') && (s[1] == 'E'))
+                          if ((triplets == 0) && (s[1] == 'E') && (s[2] == '+'))
                             {
                               input->start += 2;
                               s = input->start;
